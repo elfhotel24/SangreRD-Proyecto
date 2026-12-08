@@ -1,0 +1,13 @@
+fastapi==0.165.1
+uvicorn
+sqlalchemy
+pyodbc
+pydantic
+python-multipart
+python-dotenv
+email-validator
+fastapi-mail
+passlib[bcrypt]
+python-jose[cryptography]
+opentelemetry-api>=1.45.1,<1.46
+opentelemetry-sdk>=1.28,<1.46
