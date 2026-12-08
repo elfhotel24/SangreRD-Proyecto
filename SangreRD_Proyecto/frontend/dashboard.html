@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel | SangreRD</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg-cream: #FCF9F2;
+            --bg-white: #FFFFFF;
+            --primary-red: #D92D20;
+            --primary-red-hover: #B91C1C;
+            --dark-red: #670E1A;
+            --text-main: #1A1A1A;
+            --text-muted: #666666;
+            --border-color: #EAEAEA;
+            --font-heading: 'Playfair Display', serif;
+            --font-body: 'Inter', sans-serif;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: var(--font-body); background: var(--bg-cream); display: flex; height: 100vh; overflow: hidden; color: var(--text-main); }
+
+        /* Sidebar */
+        .sidebar { width: 260px; background: var(--dark-red); color: white; display: flex; flex-direction: column; padding: 24px; flex-shrink: 0; }
+        .logo { font-family: var(--font-heading); font-size: 1.5rem; font-weight: 700; display: flex; align-items: center; gap: 8px; margin-bottom: 40px; }
+        .logo i { color: var(--primary-red); fill: var(--primary-red); }
+        
+        .sidebar-title { font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px; }
+        .bank-info { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 16px; border-radius: 8px; margin-bottom: 32px; display: flex; align-items: center; gap: 12px; }
+        .bank-icon { background: rgba(217,45,32,0.2); color: var(--primary-red); width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+        .bank-text h4 { font-size: 0.9rem; font-weight: 600; }
+        .bank-text p { font-size: 0.75rem; color: rgba(255,255,255,0.5); }
+
+        .nav-menu { flex: 1; }
+        .nav-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-radius: 8px; color: rgba(255,255,255,0.7); font-weight: 500; cursor: pointer; transition: 0.2s; margin-bottom: 8px; }
+        .nav-item:hover { background: rgba(255,255,255,0.05); color: white; }
+        .nav-item.active { background: var(--primary-red); color: white; }
+        .nav-badge { background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; }
+
+        .sidebar-footer { border-top: 1px solid rgba(255,255,255,0.1); padding-top: 24px; display: flex; flex-direction: column; gap: 16px; }
+        .sidebar-link { display: flex; align-items: center; gap: 12px; color: rgba(255,255,255,0.6); font-size: 0.9rem; cursor: pointer; text-decoration: none; transition: 0.2s; }
+        .sidebar-link:hover { color: white; }
+        .demo-tag { font-size: 0.75rem; color: rgba(255,255,255,0.3); margin-top: 16px; }
+
+        /* Main Content */
+        .main-content { flex: 1; display: flex; flex-direction: column; overflow-y: auto; background: var(--bg-cream); width: 100%; }
+        .topbar { background: var(--bg-white); height: 72px; display: flex; justify-content: space-between; align-items: center; padding: 0 40px; border-bottom: 1px solid var(--border-color); flex-shrink: 0; }
+        .page-title h1 { font-family: var(--font-heading); font-size: 1.8rem; font-weight: 600; margin-bottom: 4px; }
+        .page-title p { font-size: 0.85rem; color: var(--text-muted); }
+        
+        .user-profile { display: flex; align-items: center; gap: 16px; }
+        .notification { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; color: var(--text-muted); cursor: pointer; }
+        .user-avatar-info { display: flex; align-items: center; gap: 12px; border-left: 1px solid var(--border-color); padding-left: 16px; }
+        .avatar { width: 40px; height: 40px; background: #FFF1F2; color: var(--primary-red); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+        .user-details h4 { font-size: 0.9rem; font-weight: 600; }
+        .user-details p { font-size: 0.75rem; color: var(--text-muted); }
+
+        .content-area { padding: 32px 40px; }
+        
+        /* Banners y Alertas */
+        .demo-banner { background: #F0F9FF; border: 1px solid #BAE6FD; padding: 12px 16px; border-radius: 8px; color: #0369A1; font-size: 0.9rem; display: flex; align-items: center; gap: 8px; margin-bottom: 24px; }
+        .fefo-alert { background: #FEF2F2; border: 1px solid #FECACA; border-left: 4px solid var(--primary-red); padding: 16px 20px; border-radius: 8px; margin-bottom: 24px; display: flex; gap: 16px; }
+        .fefo-alert i { color: var(--primary-red); }
+        .fefo-alert h4 { color: #991B1B; font-size: 0.95rem; margin-bottom: 4px; }
+        .fefo-alert p { color: #B91C1C; font-size: 0.85rem; }
+
+        /* KPIs */
+        .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 32px; }
+        .kpi-card { background: var(--bg-white); border: 1px solid var(--border-color); border-radius: 12px; padding: 24px; position: relative; }
+        .kpi-card h3 { font-size: 0.9rem; font-weight: 500; color: var(--text-muted); margin-bottom: 12px; }
+        .kpi-card .number { font-size: 2.5rem; font-family: var(--font-heading); font-weight: 700; color: var(--text-main); line-height: 1; margin-bottom: 8px; }
+        .kpi-card .desc { font-size: 0.8rem; color: var(--text-muted); }
+        .kpi-icon { position: absolute; top: 24px; right: 24px; width: 40px; height: 40px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+        .kpi-icon.red { background: #FFF1F2; color: var(--primary-red); }
+        .kpi-icon.green { background: #F0FDF4; color: #16A34A; }
+        .kpi-icon.orange { background: #FFF7ED; color: #EA580C; }
+        .kpi-icon.blue { background: #EFF6FF; color: #2563EB; }
+
+        /* Tablas */
+        .table-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 16px; }
+        .table-header h2 { font-family: var(--font-heading); font-size: 1.8rem; }
+        .search-bar { position: relative; width: 300px; }
+        .search-bar input { width: 100%; padding: 10px 16px 10px 40px; border: 1px solid var(--border-color); border-radius: 8px; font-family: var(--font-body); outline: none; }
+        .search-bar i { position: absolute; left: 14px; top: 12px; color: var(--text-muted); width: 16px; height: 16px; }
+
+        /* Agregamos scroll horizontal para las tablas en pantallas pequeñas */
+        .table-container { background: var(--bg-white); border: 1px solid var(--border-color); border-radius: 12px; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 700px; /* Evita que la tabla se aplaste en móvil */ }
+        th { text-align: left; padding: 16px 24px; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 600; border-bottom: 1px solid var(--border-color); background: #FAFAFA; }
+        td { padding: 16px 24px; border-bottom: 1px solid var(--border-color); font-size: 0.9rem; vertical-align: middle; }
+        tbody tr:hover { background: #FAFAFA; }
+        
+        .donor-info { display: flex; align-items: center; gap: 12px; }
+        .donor-avatar { width: 36px; height: 36px; background: #F4F4F5; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--text-muted); }
+        .donor-info h5 { font-size: 0.9rem; font-weight: 600; margin-bottom: 2px; }
+        .donor-info p { font-size: 0.8rem; color: var(--text-muted); }
+
+        .badge { padding: 4px 10px; border-radius: 50px; font-size: 0.75rem; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
+        .badge-blood { background: #FFF1F2; color: var(--primary-red); font-size: 0.85rem; padding: 4px 12px; }
+        .badge-pending { background: #FEF3C7; color: #D97706; }
+        .badge-success { background: #D1FAE5; color: #059669; }
+        .badge-danger { background: #FEE2E2; color: #DC2626; }
+
+        .btn-action { padding: 8px 16px; background: var(--primary-red); color: white; border: none; border-radius: 6px; font-size: 0.8rem; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: 0.2s; }
+        .btn-action:hover { background: var(--primary-red-hover); }
+        .btn-outline-action { padding: 8px 16px; background: white; color: var(--text-main); border: 1px solid var(--border-color); border-radius: 6px; font-size: 0.8rem; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: 0.2s; }
+        .btn-outline-action:hover { border-color: var(--text-main); }
+
+        /* Modal Trazabilidad */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); display: none; justify-content: center; align-items: center; z-index: 1000; padding: 20px; }
+        .modal-content { background: white; padding: 40px; border-radius: 16px; width: 100%; max-width: 500px; max-height: 80vh; overflow-y: auto; position: relative; }
+        .close-btn { position: absolute; top: 24px; right: 24px; cursor: pointer; color: var(--text-muted); }
+        
+        .timeline { position: relative; margin-top: 24px; padding-left: 24px; border-left: 2px solid var(--border-color); }
+        .timeline-item { position: relative; margin-bottom: 24px; }
+        .timeline-dot { position: absolute; left: -31px; top: 4px; width: 14px; height: 14px; border-radius: 50%; background: white; border: 3px solid var(--primary-red); }
+        .timeline-date { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; }
+        .timeline-title { font-weight: 600; font-size: 0.95rem; color: var(--text-main); margin-bottom: 4px; text-transform: capitalize; }
+        .timeline-desc { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px; }
+        .timeline-hash { font-family: monospace; font-size: 0.7rem; background: #F4F4F5; padding: 4px 8px; border-radius: 4px; color: #52525B; display: inline-block; }
+
+        /* =========================================
+           RESPONSIVE
+           ========================================= */
+        @media (max-width: 1024px) {
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 768px) {
+            body { flex-direction: column; }
+            /* Sidebar se convierte en barra superior */
+            .sidebar { width: 100%; padding: 16px; flex-direction: row; justify-content: space-between; align-items: center; }
+            .logo { margin-bottom: 0; }
+            .sidebar-title, .bank-info, .sidebar-footer .demo-tag { display: none; }
+            .nav-menu { display: flex; gap: 8px; flex: none; }
+            .nav-item { padding: 8px 12px; margin-bottom: 0; font-size: 0.9rem; }
+            .nav-badge { display: none; }
+            .sidebar-footer { border-top: none; padding-top: 0; flex-direction: row; gap: 12px; }
+            .sidebar-link span { display: none; } /* Solo iconos en móvil */
+            
+            /* Ajustes de contenido */
+            .topbar { padding: 0 20px; height: 60px; }
+            .page-title h1 { font-size: 1.3rem; }
+            .user-details { display: none; } /* Ocultar nombre en móvil */
+            .content-area { padding: 20px; }
+            .kpi-grid { grid-template-columns: 1fr; }
+            .table-header { flex-direction: column; align-items: flex-start; gap: 16px; }
+            .search-bar { width: 100%; }
+            .modal-content { padding: 24px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo"><i data-lucide="droplet"></i> SangreRD</div>
+        
+        <div class="sidebar-title">Centro de operaciones</div>
+        <div class="bank-info">
+            <div class="bank-icon"><i data-lucide="building-2"></i></div>
+            <div class="bank-text">
+                <h4>Banco Nacional</h4>
+                <p>Distrito Nacional</p>
+            </div>
+        </div>
+
+        <div class="nav-menu">
+            <div class="nav-item active" id="menu-solicitudes" onclick="cambiarVista('solicitudes')">
+                <div style="display:flex; align-items:center; gap:12px;"><i data-lucide="clipboard-list" style="width:18px;"></i> <span>Solicitudes</span></div>
+                <span class="nav-badge" id="badge-solicitudes">0</span>
+            </div>
+            <div class="nav-item" id="menu-inventario" onclick="cambiarVista('inventario')">
+                <div style="display:flex; align-items:center; gap:12px;"><i data-lucide="package" style="width:18px;"></i> <span>Inventario</span></div>
+                <span class="nav-badge" id="badge-inventario">0</span>
+            </div>
+        </div>
+
+        <div class="sidebar-footer">
+            <a href="index.html" class="sidebar-link"><i data-lucide="external-link" style="width:16px;"></i> <span>Ver sitio</span></a>
+            <div class="sidebar-link" onclick="cerrarSesion()"><i data-lucide="log-out" style="width:16px;"></i> <span>Salir</span></div>
+            <div class="demo-tag">Entorno de demostración<br>Datos ficticios</div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="topbar">
+            <div class="page-title">
+                <h1 id="page-title">Solicitudes</h1>
+                <p>Lunes, 7 de diciembre de 2026</p>
+            </div>
+            <div class="user-profile">
+                <div class="notification"><i data-lucide="bell" style="width:18px;"></i></div>
+                <div class="user-avatar-info">
+                    <div class="avatar">AD</div>
+                    <div class="user-details">
+                        <h4>Administrador</h4>
+                        <p>Banco Nacional</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="content-area">
+            <div class="demo-banner">
+                <i data-lucide="info" style="width:18px;"></i> Modo demostración.
+            </div>
+
+            <!-- KPIs -->
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <h3>Solicitudes pendientes</h3>
+                    <div class="number" id="kpi-solicitudes">0</div>
+                    <div class="desc">Por contactar</div>
+                    <div class="kpi-icon red"><i data-lucide="clipboard-list" style="width:20px;"></i></div>
+                </div>
+                <div class="kpi-card">
+                    <h3>Unidades disponibles</h3>
+                    <div class="number" id="kpi-unidades">0</div>
+                    <div class="desc">Unidades registradas</div>
+                    <div class="kpi-icon green"><i data-lucide="package" style="width:20px;"></i></div>
+                </div>
+                <div class="kpi-card">
+                    <h3>Próximas a vencer</h3>
+                    <div class="number" id="kpi-vencer">0</div>
+                    <div class="desc">Requieren atención FEFO</div>
+                    <div class="kpi-icon orange"><i data-lucide="clock" style="width:20px;"></i></div>
+                </div>
+                <div class="kpi-card">
+                    <h3>Trazabilidad</h3>
+                    <div class="number">100%</div>
+                    <div class="desc">Unidades con historial</div>
+                    <div class="kpi-icon blue"><i data-lucide="file-check" style="width:20px;"></i></div>
+                </div>
+            </div>
+
+            <!-- Vista Solicitudes -->
+            <div id="vista-solicitudes">
+                <div class="table-header">
+                    <div>
+                        <h2>Gestión de solicitudes</h2>
+                        <p style="color:var(--text-muted); font-size:0.9rem;">Revisa y actualiza el estado de cada registro.</p>
+                    </div>
+                    <div class="search-bar">
+                        <i data-lucide="search"></i>
+                        <input type="text" placeholder="Buscar donante, ID o tipo...">
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead><tr><th>Solicitud</th><th>Donante</th><th>Tipo</th><th>Fecha</th><th>Estado</th><th>Acción</th></tr></thead>
+                        <tbody id="tablaSolicitudes"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Vista Inventario -->
+            <div id="vista-inventario" style="display: none;">
+                <div class="table-header">
+                    <div>
+                        <h2>Control de unidades</h2>
+                        <p style="color:var(--text-muted); font-size:0.9rem;">Selecciona una unidad para consultar su trazabilidad.</p>
+                    </div>
+                    <div class="search-bar">
+                        <i data-lucide="search"></i>
+                        <input type="text" placeholder="Buscar código, tipo...">
+                    </div>
+                </div>
+                <div id="contenedor-alertas"></div>
+                <div class="table-container">
+                    <table>
+                        <thead><tr><th>Código ISBT</th><th>Tipo</th><th>Componente</th><th>Vencimiento</th><th>Estado</th><th>Trazabilidad</th></tr></thead>
+                        <tbody id="tablaInventario"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Trazabilidad -->
+    <div id="modal-trazabilidad" class="modal-overlay">
+        <div class="modal-content">
+            <i data-lucide="x" class="close-btn" onclick="cerrarModal()"></i>
+            <h2 style="font-family: var(--font-heading); font-size: 1.5rem; margin-bottom: 4px;">Historial de Unidad</h2>
+            <p id="subtitulo-trazabilidad" style="color: var(--text-muted); font-size: 0.9rem;"></p>
+            <div class="timeline" id="linea-tiempo"></div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+        // URL de NGROK ACTUALIZADA
+        const API_URL = "https://platypus-purposely-endocrine.ngrok-free.dev";
+        const token = localStorage.getItem('token_sangrerd');
+
+        if (!token) window.location.href = 'login.html';
+
+        function cambiarVista(vista) {
+            document.getElementById('vista-solicitudes').style.display = 'none';
+            document.getElementById('vista-inventario').style.display = 'none';
+            document.getElementById('menu-solicitudes').classList.remove('active');
+            document.getElementById('menu-inventario').classList.remove('active');
+
+            if (vista === 'solicitudes') {
+                document.getElementById('vista-solicitudes').style.display = 'block';
+                document.getElementById('menu-solicitudes').classList.add('active');
+                document.getElementById('page-title').innerText = "Solicitudes";
+                cargarSolicitudes();
+            } else {
+                document.getElementById('vista-inventario').style.display = 'block';
+                document.getElementById('menu-inventario').classList.add('active');
+                document.getElementById('page-title').innerText = "Inventario";
+                cargarInventario();
+            }
+        }
+
+        async function cargarSolicitudes() {
+            try {
+                // AGREGADO EL ENCABEZADO NGROK
+                const res = await fetch(`${API_URL}/api/mis-solicitudes`, { 
+                    headers: { 
+                        'Authorization': `Bearer ${token}`,
+                        'ngrok-skip-browser-warning': 'true' // <-- AQUI
+                    } 
+                });
+                if (res.status === 401) return cerrarSesion();
+                const data = await res.json();
+                
+                const tbody = document.getElementById('tablaSolicitudes');
+                tbody.innerHTML = data.length === 0 ? '<tr><td colspan="6" style="text-align:center;">No hay solicitudes pendientes.</td></tr>' : '';
+
+                let pendientes = 0;
+                data.forEach(sol => {
+                    if (sol.Estado === 'PENDIENTE') pendientes++;
+                    const badge = sol.Estado === 'PENDIENTE' ? 'badge-pending' : 'badge-success';
+                    const btn = sol.Estado === 'PENDIENTE' ? `<button class="btn-action" onclick="cambiarEstado(event, ${sol.ID_Solicitud_Donacion}, 'CONTACTADO')"><i data-lucide="check" style="width:14px;"></i> Marcar contactado</button>` : `<span style="color:#059669; font-size:0.85rem; font-weight:600;"><i data-lucide="check" style="width:14px; vertical-align:middle;"></i> Gestionada</span>`;
+                    
+                    tbody.innerHTML += `
+                        <tr>
+                            <td style="color:var(--text-muted); font-size:0.85rem;">#${sol.ID_Solicitud_Donacion}</td>
+                            <td>
+                                <div class="donor-info">
+                                    <div class="donor-avatar"><i data-lucide="user" style="width:16px;"></i></div>
+                                    <div>
+                                        <h5>${sol.Nombre_Completo}</h5>
+                                        <p>${sol.Telefono}</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="badge badge-blood"><i data-lucide="droplet" style="width:12px; fill:var(--primary-red);"></i> ${sol.Tipo_Sangre}</span></td>
+                            <td>${new Date(sol.Fecha_Envio).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' })}</td>
+                            <td><span class="badge ${badge}">${sol.Estado}</span></td>
+                            <td>${btn}</td>
+                        </tr>`;
+                });
+                document.getElementById('kpi-solicitudes').innerText = pendientes;
+                document.getElementById('badge-solicitudes').innerText = pendientes;
+                lucide.createIcons();
+            } catch (e) { console.error(e); }
+        }
+
+        async function cambiarEstado(e, id, estado) {
+            e.stopPropagation();
+            // AGREGADO EL ENCABEZADO NGROK
+            await fetch(`${API_URL}/api/solicitudes/${id}/estado?nuevo_estado=${estado}`, { 
+                method: 'PUT', 
+                headers: { 
+                    'Authorization': `Bearer ${token}`,
+                    'ngrok-skip-browser-warning': 'true' // <-- AQUI
+                } 
+            });
+            cargarSolicitudes();
+        }
+
+        async function cargarInventario() {
+            try {
+                // AGREGADO EL ENCABEZADO NGROK
+                const res = await fetch(`${API_URL}/api/inventario`, { 
+                    headers: { 
+                        'Authorization': `Bearer ${token}`,
+                        'ngrok-skip-browser-warning': 'true' // <-- AQUI
+                    } 
+                });
+                const data = await res.json();
+                
+                const tbody = document.getElementById('tablaInventario');
+                const alertas = document.getElementById('contenedor-alertas');
+                tbody.innerHTML = ''; alertas.innerHTML = '';
+                const hoy = new Date();
+                let disponibles = 0;
+                let porVencer = 0;
+
+                data.forEach(u => {
+                    const venc = new Date(u.Fecha_Vencimiento);
+                    const dias = Math.ceil((venc - hoy) / (1000 * 60 * 60 * 24));
+                    if (u.Estado_Inventario === 'DISPONIBLE') disponibles++;
+                    if (dias <= 5 && dias >= 0) porVencer++;
+                    
+                    const badge = dias < 0 ? 'badge-danger' : (dias <= 5 ? 'badge-pending' : 'badge-success');
+
+                    tbody.innerHTML += `
+                        <tr>
+                            <td><b>${u.Codigo_Bolsa_ISBT}</b> ${dias <= 5 ? '<br><span style="color:var(--primary-red); font-size:0.75rem; font-weight:600;"><i data-lucide="alert-triangle" style="width:12px; vertical-align:middle;"></i> Vence en '+dias+' días</span>' : ''}</td>
+                            <td><span class="badge badge-blood"><i data-lucide="droplet" style="width:12px; fill:var(--primary-red);"></i> ${u.Grupo_Sanguineo}</span></td>
+                            <td>${u.Tipo_Componente}</td>
+                            <td><span class="badge ${badge}">${venc.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' })}</span></td>
+                            <td>${u.Estado_Inventario}</td>
+                            <td><button class="btn-outline-action" onclick="verTrazabilidad(${u.ID_Unidad}, '${u.Codigo_Bolsa_ISBT}')"><i data-lucide="history" style="width:14px;"></i> Ver historial</button></td>
+                        </tr>`;
+                });
+
+                if (porVencer > 0) {
+                    alertas.innerHTML = `
+                        <div class="fefo-alert">
+                            <i data-lucide="alert-triangle" style="width:24px; height:24px;"></i>
+                            <div>
+                                <h4>Atención prioritaria: criterio FEFO</h4>
+                                <p>Utiliza primero las unidades con vencimiento más próximo. Hay ${porVencer} unidades que vencen en los próximos 5 días.</p>
+                            </div>
+                        </div>`;
+                }
+
+                document.getElementById('kpi-unidades').innerText = disponibles;
+                document.getElementById('kpi-vencer').innerText = porVencer;
+                document.getElementById('badge-inventario').innerText = disponibles;
+                lucide.createIcons();
+            } catch (e) { console.error(e); }
+        }
+
+        async function verTrazabilidad(id, codigo) {
+            document.getElementById('modal-trazabilidad').style.display = 'flex';
+            document.getElementById('subtitulo-trazabilidad').innerText = `Unidad: ${codigo}`;
+            const timeline = document.getElementById('linea-tiempo');
+            timeline.innerHTML = '<p style="color:var(--text-muted); font-size:0.9rem;">Cargando eventos...</p>';
+
+            try {
+                // AGREGADO EL ENCABEZADO NGROK
+                const res = await fetch(`${API_URL}/api/trazabilidad/${id}`, { 
+                    headers: { 
+                        'Authorization': `Bearer ${token}`,
+                        'ngrok-skip-browser-warning': 'true' // <-- AQUI
+                    } 
+                });
+                const eventos = await res.json();
+                
+                timeline.innerHTML = eventos.length === 0 ? '<p>No hay eventos registrados.</p>' : '';
+                
+                eventos.forEach(ev => {
+                    timeline.innerHTML += `
+                        <div class="timeline-item">
+                            <div class="timeline-dot"></div>
+                            <div class="timeline-date">${new Date(ev.Fecha_Evento).toLocaleString()}</div>
+                            <div class="timeline-title">${ev.Etapa_Proceso.replace('_', ' ')}</div>
+                            <div class="timeline-desc">${ev.Descripcion_Publica}</div>
+                            <div class="timeline-hash"><i data-lucide="shield" style="width:12px; vertical-align:middle; margin-right:4px;"></i>Hash: ${ev.Hash_Integridad.substring(0,16)}...</div>
+                        </div>`;
+                });
+                lucide.createIcons();
+            } catch (e) { timeline.innerHTML = 'Error al cargar.'; }
+        }
+
+        function cerrarModal() { document.getElementById('modal-trazabilidad').style.display = 'none'; }
+        function cerrarSesion() { localStorage.removeItem('token_sangrerd'); window.location.href = 'login.html'; }
+        
+        window.onclick = function(event) { if (event.target == document.getElementById('modal-trazabilidad')) cerrarModal(); }
+        window.onload = () => cambiarVista('solicitudes');
+    </script>
+</body>
+</html>
